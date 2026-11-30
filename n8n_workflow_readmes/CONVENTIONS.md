@@ -341,6 +341,33 @@ Every polling stage buys its reliability with a stored execution per poll. After
 
 ---
 
+## RULE: `Bitcoin Podcasts.Status` means "still publishing", not "still tracked"
+
+The `Status` field in `Bitcoin Podcasts` (`tbl9ljNAHwSEQ1FbV`, Pod21 base) is about
+**publishing cadence**, not about whether we care about the show:
+
+- **`Active`** — the show publishes. Keep it in the directory as a live competitor.
+- **`Inactive`** — **no new episode in the last 6 months or so.** The show has gone
+  quiet or stopped. Leave the rest of the row (links, RSS, dates) intact, because a
+  quiet show often restarts; re-check `RSS Latest Episode Date` before assuming.
+- **`RSS Status`** is a separate question (`Verified` / `Broken` / `Duplicate` /
+  `Not Found` / `Uncertain`) and says whether the *feed* works, not whether the show
+  is still running. A dormant show can have a perfectly `Verified` feed: set both
+  fields, and do not use one as a proxy for the other.
+
+**Always say why in `Notes`** when you set `Inactive` — "no episode since
+YYYY-MM-DD" or the actual reason it was dropped. Before 2026-11-30 the field was
+used loosely (38 rows, mostly legacy `references/podcasts.js` imports, a mix of
+dormant and off-topic), so an old `Inactive` value is not evidence the rule was
+applied; check `Last Episode Date` instead of trusting the label.
+
+**Why it matters downstream.** `Pod21 - Weekly Bitcoin Podcast Episode Import`
+reads only `Status = 'Active'` rows, so this field decides whether a show's episodes
+get pulled into `Bitcoin Podcast Episodes` at all. Decided by Jonny on 2026-11-30
+while adding The Bitcoin Playbook (last episode 2025-11-15, flipped to `Inactive`).
+
+---
+
 ## Related conventions enforced elsewhere
 
 - **Airtable Trigger Fields** — when restricting the Fields list, include the
