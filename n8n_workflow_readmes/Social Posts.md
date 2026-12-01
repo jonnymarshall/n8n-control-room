@@ -86,7 +86,7 @@ Audionauts body        under 1000 characters, sign-off included, no separate CTA
 
 `Characters` on the row is the **body** count. The message shows `Body N / 280 · CTA M`.
 
-The stored `Copy` is the body only. `CTA` is its own field. The final post is `Copy + blank line + CTA + blank line + link`. The link is appended when the post is sent: today that is a human copying the row and pasting the episode link, and later the X automation will read the episode's published URL and append it.
+The stored `Copy` is the body only. `CTA` is its own field and is optional. The final post is `Copy + blank line + CTA + blank line + link` when a CTA exists, or `Copy + blank line + link` when it does not. The link is appended when the post is sent: today that is a human copying the row and pasting the episode link, and later the X automation will read the episode's published URL and append it.
 
 A body over 280 is trimmed at the last sentence boundary at or below 280. If no sentence boundary is usable, the run fails rather than cutting mid-thought.
 
@@ -181,7 +181,7 @@ One row per option. Four rows per round.
 
 | Field | Type | Notes |
 |---|---|---|
-| `Post Copy` | long text (`fldlcFUBDkERxF8Tf`) | The full chosen post: body + blank line + CTA. The link is added when the post is sent. |
+| `Post Copy` | long text (`fldlcFUBDkERxF8Tf`) | The full chosen post: body, plus a blank line and CTA when a CTA exists. With no CTA it is the body alone. The link is added when the post is sent. |
 | `Social Post` | link → Social Posts (`fldVjKmQ3RMFsS6cr`) | The exact option that was chosen |
 | `Platform` | single select | `X`, `Keet`, `Telegram`. An X row is `BA-xxxx - X`; an Audionauts pair is `BA-xxxx - Keet` and `BA-xxxx - Telegram`, both `Status = Pending` and both holding the same copy. `Keet` and `Telegram` were added by hand on 2026-11-23 (the API cannot add select options). |
 | `Episode Status` | lookup (`fldOOAZZlinvogIOy`) | `Status` from the linked episode. Used by the X readiness nudge to wait for the right stage. |
@@ -212,7 +212,7 @@ The selection workflow only writes `Post Copy` and `Social Post` on an existing 
 - Fires when a `Social Posts` row becomes `Selected`.
 - Reads the episode's rows, finds the chosen row and its siblings.
 - Creates `BA-xxxx - X` in `Publications` if it does not exist, or updates its `Post Copy` and `Social Post` link if it does.
-- Writes `Post Copy` as body + blank line + CTA.
+- Writes `Post Copy` as body, plus a blank line and CTA when a CTA exists. With no CTA it is the body alone.
 - Marks the other three `Rejected`.
 - Posts a confirmation with the chosen body, CTA and counts.
 
