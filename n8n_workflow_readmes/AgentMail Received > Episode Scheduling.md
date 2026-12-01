@@ -1,5 +1,7 @@
 # AgentMail Received > Episode Scheduling
 
+> **2026-12-01 - a duplicate poll email for an episode already at Scheduling stays quiet (LIVE).** On 2026-11-30 a `created` email for `BA-IqRgwS`, already at `Scheduling`, hit the status guard and posted "Update the episode by hand". A new `Already Scheduling?` branch checks the current status after `Eligible? (Created)` and ends quietly when it is `Scheduling`; every other ineligible status still gets the guard message. 26 nodes; validation clean; snapshot refreshed. **Not yet exercised by a real duplicate.**
+
 > **2026-11-24 - blocked-message wording matches the status rename (LIVE, published).** The canceled guard's blocked message said `acts on: Scheduled`, and the confirmed guard's list said `Scheduled`. Both conditions already use `Recording Scheduled`; only the Telegram strings were stale. They now say `Recording Scheduled`, after the old `Scheduled` option was deleted from `Episodes.Status`. Text-only change, no structure or logic. Snapshot refreshed.
 
 > **2026-11-12 - Telegram messages restyled to `TELEGRAM-STYLE.md` (LIVE, published).** Canceled ✅, poll sent ⏳, scheduled ✅, and the three status-guard notices now end with a 🟡 action line. Wording and structure only: no trigger, logic, credential or output change. Audit with `scripts/query/telegram-style-audit.sh`.

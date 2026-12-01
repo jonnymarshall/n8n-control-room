@@ -1,5 +1,7 @@
 # BA - Social Post Selected > X Publication Linked
 
+> **2026-12-01 - a repeated pick no longer posts the confirmation twice (LIVE).** On 2026-11-27 the same "Social post picked" message went to the group at 22:15 and 22:16 for `BA-5COOvM`. `Pick Selected` now reads workflow static data and skips a selection it has already handled within 5 minutes. A new `Remember Selection` node records the `rowId:round:option` key after the Telegram message is sent, so a failed send can still be retried. A different round or option is never blocked. 13 nodes; validation clean; snapshot refreshed. **Not yet exercised by a real repeat.**
+
 > **2026-11-23 - ignores Audionauts rows (LIVE, published).** `Pick Selected` now processes only rows whose `Platform` is `Default` or `X`. Audionauts copy lives in the same table with `Platform = Keet + Telegram` and has its own selection workflow, which writes the Keet and Telegram rows. Without the filter this workflow would have linked an Audionauts pick to an X publication.
 
 Takes the chosen social post option, links it to the episode's X row in `Publications`, rejects the other three options, and confirms in Telegram.
