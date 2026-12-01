@@ -103,6 +103,8 @@ All live in the Airtable `Prompts` table (`tblhG1nw2P1k3CBVU`), so the wording c
 | `Social Post Humanizer` | `reciUfBMWFqmBMDd6` | The shared house rules: voice, rhythm, accuracy and every banned word and move. Pulled into the X writer, the X editor and the Audionauts writer through `{{HUMANIZER}}`. Edit this once; all three pick it up. |
 | `Audionauts Post` | `recNYdtUs3fx1A4by` | The Audionauts writer. One rundown under 1000 characters from the clip's transcript, its parent episode and the guest names. Includes `{{HUMANIZER}}`. |
 
+**Person is fixed: always Guy in the first person (2026-12-01).** Every social prompt now says the speaker is Guy: "I talk with Julian Figueroa", "Julian and I get into...", "I break down..." A guest is named, but the host is never referred to in the third person. The `Clip` note no longer says "third person"; the `Social Post Humanizer` no longer says "first person unless the post is about a guest"; the editor checks for "talks with Guy", "Guy discusses" and "Guy is joined by". This applies to the X writer, the X editor and the Audionauts writer.
+
 Placeholders in `Social Post`: `{{TITLE}}`, `{{TYPE}}`, `{{EPISODE_ID}}`, `{{GUEST}}`, `{{SUMMARY}}`, `{{THUMBNAIL_CAPTION}}`, `{{CHAPTERS}}`, `{{BRIEF}}`, `{{PREVIOUS}}`, `{{HUMANIZER}}`.
 
 The X editor receives an `EPISODE SPINE` block built from title, type, summary, thumbnail caption and chapters, then the four posts to edit. It has no transcript either.
