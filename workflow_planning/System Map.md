@@ -42,7 +42,7 @@
 
 # System Map — Guy's Take Production Pipeline
 
-*Last updated 2026-11-27 (the failure alert now throttles an upstream 5xx burst to one message per 15 minutes and writes the failed node, HTTP code and error into the Ops Log `Detail` field; the Audionauts draft no longer pages for a transient lookup failure before the claim.) Previously 2026-11-24 (Stage 6: the content sync now claims an approved apply with `Publications.Workflow Lock` and clears it at `Finish Sync`; `Syncing` is no longer written. Stage 5: the thumbnail queues claim with `Thumbnails.Workflow Lock`. Stage 4: the Fountain publisher claims with the lock. Stage 3: artwork Path 1 claims with the lock. Stage 2: the metadata run claims with the lock. Stage 1: the X social draft claims with the lock. Also on 2026-11-23: stage 4e added, an Audionauts clip now gets one rundown when its transcript is saved, and picking it writes the same copy to the episode's Keet and Telegram publication rows. The voice and anti-slop rules live in one shared `Social Post Humanizer` prompt row used by the X writer, the X editor and the Audionauts writer. The shared `Ready for Social Posts` view is two OR-joined groups and requires `Workflow Lock is empty`; the Audionauts draft claims with that lock and ends at `Audionauts Post Ready`. Previously 2026-11-23 (the failure alert now explains n8n's harmless pre-flight regex timeout and says no action is needed). Previously 2026-11-17 (stage 4d added: X has its own readiness nudge on `Publications`. The draft stage now takes one episode per run from `Ready for Social Posts` and creates the `BA-xxxx - X` row before the social posts. `BA - Schedule Every 2h > X Post Readiness` reminds the team to pick the X post before publish and to store the X link after publish. Also on 2026-11-17, two stages now take **one row per run** from their views: the metadata stage (`Ready for Metadata`) and artwork Path 1 (`Ready for 16X9 Thumbnail`). Both used to accept every row a single Airtable poll returned, while every node reads `.first()`, so a second row was silently dropped and then unreachable because the poll cursor had already moved past it: `BA-KXqegO` sat unnoticed for 3 days 17 hours. Each now asks for the oldest single row every minute and claims it before anything else can fail. Do not describe either as running per upload. Artwork Paths 2 and 3 followed the same day: one pick or revision per run, claimed as `Thumbnails.Status = Processing` before the work starts. Previously 2026-11-16 (stage 4c added and then rebuilt the same day: after approval, `BA - Episode Approved > Social Posts Drafted` writes four platform-neutral social post options from the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`), posts them to Telegram, and `BA - Social Post Selected > X Publication Linked` puts the chosen copy on the episode's `BA-xxxx - X` row in `Publications`; `BA - Social Post Revising > Four Redrafted` handles a written revision brief. The rebuild uses the house P1/P2/P3 + CTA shape, caps the body at 280 characters, puts the CTA outside that count, and removes the transcript. `X` is in `Publications.Platform` and the X selection path was tested live. It does not change the Episode `Status`. Previously 2026-11-13 (stage 1, Weekly Research & Shortlisting, is **switched off andbroken**: Jonny unpublished it. If someone asks where the Friday digest went, say it is off
+*Last updated 2026-12-01 (assistant: issue-log JSON repaired, one automatic retry, a no-model `/log` fallback, and a chat-id regression fixed; it no longer promises a view-triggered run and sorts the Ops Log. Alerting: AI provider failures read in plain English and the Ops Log keeps the upstream response body. Artwork: 4 options use the album, 2-3 or an album failure use single photos. Stages: metadata re-reads before its final status write and the Frame.io upload guard also requires an empty lock; a duplicate social pick and a duplicate scheduling poll stay quiet.) Previously 2026-11-27 (the failure alert now throttles an upstream 5xx burst to one message per 15 minutes and writes the failed node, HTTP code and error into the Ops Log `Detail` field; the Audionauts draft no longer pages for a transient lookup failure before the claim.) Previously 2026-11-24 (Stage 6: the content sync now claims an approved apply with `Publications.Workflow Lock` and clears it at `Finish Sync`; `Syncing` is no longer written. Stage 5: the thumbnail queues claim with `Thumbnails.Workflow Lock`. Stage 4: the Fountain publisher claims with the lock. Stage 3: artwork Path 1 claims with the lock. Stage 2: the metadata run claims with the lock. Stage 1: the X social draft claims with the lock. Also on 2026-11-23: stage 4e added, an Audionauts clip now gets one rundown when its transcript is saved, and picking it writes the same copy to the episode's Keet and Telegram publication rows. The voice and anti-slop rules live in one shared `Social Post Humanizer` prompt row used by the X writer, the X editor and the Audionauts writer. The shared `Ready for Social Posts` view is two OR-joined groups and requires `Workflow Lock is empty`; the Audionauts draft claims with that lock and ends at `Audionauts Post Ready`. Previously 2026-11-23 (the failure alert now explains n8n's harmless pre-flight regex timeout and says no action is needed). Previously 2026-11-17 (stage 4d added: X has its own readiness nudge on `Publications`. The draft stage now takes one episode per run from `Ready for Social Posts` and creates the `BA-xxxx - X` row before the social posts. `BA - Schedule Every 2h > X Post Readiness` reminds the team to pick the X post before publish and to store the X link after publish. Also on 2026-11-17, two stages now take **one row per run** from their views: the metadata stage (`Ready for Metadata`) and artwork Path 1 (`Ready for 16X9 Thumbnail`). Both used to accept every row a single Airtable poll returned, while every node reads `.first()`, so a second row was silently dropped and then unreachable because the poll cursor had already moved past it: `BA-KXqegO` sat unnoticed for 3 days 17 hours. Each now asks for the oldest single row every minute and claims it before anything else can fail. Do not describe either as running per upload. Artwork Paths 2 and 3 followed the same day: one pick or revision per run, claimed as `Thumbnails.Status = Processing` before the work starts. Previously 2026-11-16 (stage 4c added and then rebuilt the same day: after approval, `BA - Episode Approved > Social Posts Drafted` writes four platform-neutral social post options from the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`), posts them to Telegram, and `BA - Social Post Selected > X Publication Linked` puts the chosen copy on the episode's `BA-xxxx - X` row in `Publications`; `BA - Social Post Revising > Four Redrafted` handles a written revision brief. The rebuild uses the house P1/P2/P3 + CTA shape, caps the body at 280 characters, puts the CTA outside that count, and removes the transcript. `X` is in `Publications.Platform` and the X selection path was tested live. It does not change the Episode `Status`. Previously 2026-11-13 (stage 1, Weekly Research & Shortlisting, is **switched off andbroken**: Jonny unpublished it. If someone asks where the Friday digest went, say it is off
 on purpose and why; see its entry below. Also fixed the same day: the Fountain publisher was
 scheduling items with no description; see stage 5).
 Previously 2026-11-12 (stage 4b is now documented: `BA - Publish Readiness View Entered >
@@ -402,6 +402,8 @@ Episodes table `tbl3uYLIvtB9APZp6`.
   Publish` is deliberately not in either guard, so a stray calendar email cannot drag a
   published episode backwards. Anything else is left untouched
   and reported, so it can't drag a `Recorded`/`Published` episode backwards.
+  A poll email for an episode already at `Scheduling` is a duplicate and is now
+  ignored quietly (`Already Scheduling?`), instead of posting "update it by hand".
 - **Next:** the human records + edits + uploads; on a cancellation, reply
   `suspend this episode` to the notice to set `Suspended`.
 
@@ -421,7 +423,9 @@ which is why the webhook now also checks Frame.io's signature and ignores a file
 - **Auth:** the request must carry a valid Frame.io HMAC signature and a timestamp under 10 minutes
   old. Anything else is blocked before Airtable is touched, and reported in Telegram.
 - **Does:** looks the file up, checks it, writes `Frame.io URL`, and sets `Status = Ready for Metadata`
-  only when the episode is at `Recorded` or `Edited`.
+  only when the episode is at `Recorded` or `Edited` **and `Workflow Lock` is empty**. The
+  empty-lock condition (2026-12-01) stops a re-upload from queuing metadata while artwork or
+  another stage owns the row.
 - **Only for named episodes:** the filename must start with a real `BA-` episode ID. Anything else
   (personal files, screenshots, reference images in the same Frame.io project) stops silently: no
   Airtable read, no write, no probing, no message. A name that starts `BA-` but whose ID cannot be read
@@ -450,10 +454,16 @@ which is why the webhook now also checks Frame.io's signature and ignores a file
   no timestamp trick is needed, and re-saving a status the row already holds does nothing at all.
 - **Does (full run):** transcribes the media (long video in 20-minute Gemini windows, stitched),
   generates 5 title options, 5 thumbnail-caption options, a timecoded description, a Type-aware
-  `Summary`, and chapters. Writes `Status = AI Analysis Complete`, `Summary`, `Transcript`,
-  `Chapters`, `Chapters JSON`, `Frame.io URL`, `Duration (s)`.
+  `Summary`, and chapters. Before the final write, `Re-read Before Final` checks the episode again:
+  if `Status` is still `Ready for Metadata`, `Set Status AI Analysis Complete` writes the status,
+  `Summary`, `Transcript`, `Chapters`, `Chapters JSON`, `Frame.io URL` and `Duration (s)` as before.
+  If the status moved on (for example the bot or a human set `Approved` while the run was working),
+  `Save Metadata Only` writes the same fields and clears the lock but **leaves `Status` alone**, and
+  `Notify Status Moved On` says so in the group. This (2026-12-01) is what stops a finished metadata
+  run from knocking `Approved` back to `AI Analysis Complete`.
 - **Same-length re-upload:** if the duration matches `Duration (s)`, nothing is regenerated; the row
-  goes straight back to `AI Analysis Complete` and one message says so.
+  goes straight back to `AI Analysis Complete` and one message says so. This path is only a few
+  seconds long and does not have the status re-check; it is the one small remaining window.
 - **Audionauts:** transcript only, then `AI Analysis Complete`.
 - **Then posts TWO Telegram messages:**
   1. the description file, with a short caption (episode title + `ID` only);
@@ -538,8 +548,10 @@ Three paths in one workflow.
   out loud, and say the old options will be **deleted** and that it costs 4 fresh images.
   Never offer a status change on its own as the fix while rows are linked.
 - **Does:** claims with `Workflow Lock = "artwork <now>"`, generates 4 sixteen-by-nine
-  options (layout by Type), creates 4 `Thumbnails` rows (`Proposed`), posts them as a Telegram
-  album, then sets the episode to `Awaiting Thumbnail Pick` and clears the lock. If the type's
+  options (layout by Type), creates 4 `Thumbnails` rows (`Proposed`), then posts them: 4 go as a
+  Telegram album, 2-3 go as individual photos, and if the album is rejected it falls back to the
+  same individual photos. A short set is never padded by repeating a URL (2026-12-01). It then
+  sets the episode to `Awaiting Thumbnail Pick` and clears the lock. If the type's
   `Generate 16x9` box in `Artwork Settings` is off (or the type has no row), it instead
   sets `Awaiting Manual Artwork`, clears the lock and asks for manual art. A failure leaves
   the lock; clear it to retry.
@@ -675,6 +687,7 @@ Three paths in one workflow.
 - **Length:** `Copy` is the body, capped at **280 characters**. `CTA` is a separate field, max 120, and is not part of the 280 count. `Characters` counts the body only. Every message shows `Body N / 280 · CTA M`. The link is appended when the post is sent and is outside both counts.
 - **The four options are different, not paraphrases:** a curious question, a blunt or contrarian statement, a personal story or confession, and a shared-frustration "you" observation. The `Angle` label names the approach.
 - **Picking one:** reply `option 2` (or `2`, `the second one`) to the message, or set that `Social Posts` row to `Selected`. To use specific wording, reply `custom: your exact post`; add a separate `CTA:` line if needed. The assistant proposes replacing the proposed Option 1 row with that exact body, then marks it `Selected`. The selection workflow rejects the other three and writes body + blank line + CTA to `Post Copy` on the episode's `BA-xxxx - X` row in `Publications`, plus a `Social Post` link. It does not change the Episode `Status`.
+- **A repeated pick is deduped (2026-12-01):** `Pick Selected` remembers `rowId:round:option` in workflow static data and ignores the same key for 5 minutes; `Remember Selection` records it after the Telegram message is sent. This stopped the 2026-11-27 double "Social post picked" message. A new round or option is never blocked.
 - **Revising:** reply `revise: broader, no narrow examples, no 'matters'` (or set `Revision Brief` on the `Option = 1` row and `Status = Revising`). The revision workflow rewrites all four rows in place, increments `Round`, clears the brief and posts the new options. The brief changes tone, angle and length, not the subject. It refuses if a row is already `Selected`; clear the selection first.
 - **The assistant's rules:** proposing `Status = Selected` on a `Proposed` row is the pick; proposing `Revision Brief` + `Status = Revising` on the `Option = 1` row is the redraft. It never writes `Copy`, `CTA`, `Angle` or `Characters`, and never touches the Publication row itself.
 - **Model:** `google/gemini-3.7-flash` via OpenRouter for both writer and editor. It beat `openai/gpt-6-astra` on breadth and variety in the 2026-11-16 comparison and is about 20x cheaper.
@@ -831,6 +844,14 @@ this exactly.
 - **Quiet for noise:** a transient DNS blip on a poller, or a Telegram rate limit
   (`Too Many Requests` / 429), is written to the Ops Log only. Alerting about a
   throttled group would only add messages to the throttled group.
+- **AI provider failures read plainly (2026-12-01):** an `Airtable Agent` failure in
+  `BA: Telegram Airtable Assistant` that matches Forbidden / Payment required / 401 / 402 / 403 /
+  credit / quota is titled "The AI helper could not answer", says nothing was changed and points at
+  `reply /log <what happened>`, and marks the Ops Log Event `(AI helper unavailable)`. The HTTP
+  line is suppressed for that case.
+- **The upstream reason is kept (2026-12-01):** `Detail` now includes `Response: ...` from
+  `err.response.body` / `err.context.data`, and non-assistant alerts show a short `Reason:` line.
+  This is what exposes Telegram's real 400 reason instead of "Bad request".
 - **Throttles an upstream 5xx burst:** a shared service returning 5xx fails every
   poller at once. The first failure alerts, later ones are logged but not sent, and
   the alert can repeat at most once every 15 minutes. Every row carries a `Detail`
@@ -905,13 +926,32 @@ this exactly.
 
 ---
 
-## Known problems and recent fixes (as of 2026-08-20)
+## Known problems and recent fixes (as of 2026-12-01)
 
 When someone reports something broken, check here first — it may already be known.
 The bug log is the **Automation Upgrades** table (base `appwcz1Bux9YLcZYm`, table
 `tblja27Lsn7qXJfZM`); read it to answer "what's currently broken?" and add to it when
-something new is reported.
+something new is reported. If the assistant itself is failing, reply `/log <text>` so the
+report is captured without the model.
 
+- **Artwork trigger view had its lock filter backwards (fixed 2026-11-29).** `Ready for 16X9 Thumbnail`
+  required `Workflow Lock is not empty`, so no unclaimed row could enter and artwork silently stopped for
+  `BA-5COOvM` for two days. It is `Workflow Lock is empty` now, and the other trigger views were checked.
+  If artwork appears stuck again, check the view filter before the record: a workflow polling an empty
+  view succeeds and looks healthy.
+- **Assistant bug logging and approvals (fixed 2026-12-01, not yet confirmed by a real message).**
+  Charlie's 2026-11-29 reports were lost because a real line break inside the long `Description` /
+  `Context` JSON made the write envelope unparseable, and the bot answered "came out malformed".
+  `Parse Agent Decision` now escapes control characters and retries the model once; `/log <text>`
+  writes a `New` bug row without the model. Later that day the new branches broke the paired-item
+  lookup, so every approval and answer sent Telegram `400 chat_id is empty`; the three nodes now use
+  `.first()`. Also, `WRITE RULES` now says every link field takes a `rec...` id in an array, after the
+  bot proposed `"Associated Episode": "BA-5COOvM"`.
+- **Metadata could overwrite a newer status (fixed 2026-12-01).** A long metadata run finishing after the
+  bot or a human set `Approved` used to write `AI Analysis Complete` over it, which re-admitted the episode
+  to the artwork view and could send the options twice. The run now re-reads before its final write: if
+  the status moved on, it saves the metadata fields and releases the lock without touching `Status`, and
+  says so in the group. The Frame.io upload guard also requires an empty lock.
 - **Weekly Research & Shortlisting is off and broken (open, 2026-11-13).** Its last two runs,
   2026-11-06 and 2026-11-13, both died at `Cluster Videos by Topic` with
   `Bad request - please check your parameters`. The real cause, only visible in the error
