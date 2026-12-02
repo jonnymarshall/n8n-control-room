@@ -256,12 +256,17 @@ it does not mark the episode `Published` when Fountain goes live (see stage 5).
   but it is how a guest lands on `Guests` without a manual link.
 - **Attach a book cover (Read episodes)**: send the bot the book's front cover as a photo
   captioned `book cover BA-xxxx`, or reply to a message about the episode with the photo and
-  `book cover` in its caption. It lands on the episode's `Book Cover` field and is used as
+  `book cover` in its caption. A caption that names the episode in words (`set this as the
+  book cover for this week's read`) also works: with no `BA-` code anywhere, the bot uses the
+  only Read releasing in the next week and says so; if two or more do, it lists them and asks.
+  It lands on the episode's `Book Cover` field and is used as
   Image 2 for all four Read thumbnail options. Re-sending replaces it.
 - **Attach your own thumbnail artwork**: send the Telegram assistant a photo (reply to a
   message about the episode, or caption it with the `BA-xxxx`) and it stores it on the
   episode's chosen (`Final`, else `Selected`) `Thumbnails` row, choosing the `16x9` / `1x1`
-  / `9x16` slot from the image's dimensions. One image or all three land on the same row.
+  / `9x16` slot from the image's dimensions. With no episode code in the caption it resolves
+  the week's only releasing episode (out of the question with two or more). One image or all
+  three land on the same row.
   For several images, reply to the episode's message with them (Telegram puts a caption on
   only the first image of an album, so the reply is what identifies all of them) and send
   normal photos, not "documents". A brand-new episode with no thumbnail row should get the
