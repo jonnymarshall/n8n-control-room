@@ -1,5 +1,7 @@
 # BA - Schedule Every 15m > Publication Content Synced
 
+> **2026-12-03 - a pending proposal now records what it contains, and a superseded one clears its approval (LIVE).** Jonny swapped the `1x1` artwork of a published Read (`BA-pcwkwD`) at 09:46:35 ET and asked two minutes later whether it would re-sync. The 09:45:47 tick had run 48 seconds before the upload, so nothing had looked at the row yet; the 10:00:56 tick proposed `title and description · 1x1 artwork` (execution `152142`, group message 4663), exactly as designed. The bot could not say any of that: a proposal stored only `Approved Fingerprint`, a hash, so it could not name the pending items, and it had no rule for "is this change newer than the last proposal". **Two changes.** (1) `Mark Awaiting Approval` now also writes the changed items to a new `Publications.Sync Changes` field (`fldfsJSl5aoUuu39G`); `Finish Sync` and `Adopt Baselines` clear it. (2) `Mark Awaiting Approval` now clears `Sync Approved`, so a proposal superseded by a newer change can no longer be applied by an approval given for the old one. The System Map had promised that since 2026-10-30, but the code did not enforce it: an approval left ticked would have applied the newer change on the following tick. Both workflows `versionId == activeVersionId`, active, `availableInMCP: true`, validation clean, snapshots refreshed, `sdk-drift.sh` clean. The flow diagram below, which still showed text and artwork pushed automatically, is corrected. **Not yet exercised by a real proposal** - the next change to a live item fills `Sync Changes` and clears `Sync Approved`.
+
 > **2026-11-24 - the apply path claims with `Publications.Workflow Lock` (LIVE, published, Stage 6 of the migration).** When an approved change is applied, `Approved?` -> `Claim Sync` writes `content-sync <timestamp>` on the Publication row and leaves `Sync Status` alone. `Expand Live Publications` carries the lock, and `Compute Changes` skips a row whose lock is set (`runningFresh`), so the 15-minute tick cannot start a second apply during an 80-minute upload. The shared `Apply Fountain Sync` clears the lock in `Finish Sync` when it writes `Sync Status = Synced`. A failure leaves the lock, sets `Sync Status = Failed` and tells you to clear it. `Syncing` is no longer written and can be deleted after one clean sync. `versionId == activeVersionId` on both workflows, active, validation clean.
 
 > **2026-11-12 - Telegram messages restyled to `TELEGRAM-STYLE.md` (LIVE, published).** Status emoji first, blank-line blocks, BA- codes only, no `rec...` ids, machine payloads behind a spoiler. Wording and structure only: no trigger, logic, credential or output change. Audit with `scripts/query/telegram-style-audit.sh`.
@@ -34,6 +36,7 @@ It is deliberately **platform-neutral**: the core finds stale Publications and r
 | Publishing Settings table | `tblHj2gQ9qYhoQVuX` |
 | Publication query | `Platform Item ID != ""` AND `Status` in `Draft`/`Scheduled`/`Published` |
 | Drift signal | `Publications.Content Fingerprint` (`textHash.artHash`) |
+| Pending proposal | `Sync Status = Awaiting Approval`, `Sync Changes` (`fldfsJSl5aoUuu39G`), `Approved Fingerprint` |
 | Notification | Telegram team group `-5254203539` |
 | Workflow timezone | `America/New_York` |
 | Execution timeout | 900 seconds |
@@ -55,29 +58,48 @@ Every 15 Minutes
   -> Prepare Update Job                (episode + 1x1 artwork joined per publication)
   -> Route by Platform (Switch)
        Fountain -> Build Fountain Content
-                 -> Fountain Content Fingerprint
-                 -> Content Changed?
-                      false -> stop (no-op)
-                      true  -> Update Fountain Item       (PATCH title + description)
-                            -> Artwork Changed?
-                                 false -> Update Publication Content
-                                 true  -> Start Fountain Artwork Upload
-                                       -> Download Artwork
-                                       -> Upload Artwork Part
-                                       -> Finalize Fountain Artwork
-                                       -> Wait for Fountain Artwork (loop until READY/ERROR)
-                                       -> Update Fountain Item Image  (PATCH image_id)
-                                       -> Update Publication Content
-                            -> Notify Content Synced
+                 -> Compute Changes          (text / 1x1 artwork / video / release date)
+                 -> Adopt Requested?
+                      yes -> Adopt Baselines -> Notify Adopted      (Fountain is accepted as correct)
+                      no  -> Content Changed?
+                               false -> stop (no-op)
+                               true  -> Approved?   (Sync Approved AND the hash still matches)
+                                          no  -> Already Proposed?
+                                                   true  -> stop (one message per proposal)
+                                                   false -> Mark Awaiting Approval
+                                                              (Sync Status, Approved Fingerprint,
+                                                               Sync Changes, Sync Approved = false)
+                                                         -> Notify Proposal
+                                          yes -> Claim Sync                     (Workflow Lock)
+                                              -> Read Fountain Item
+                                              -> Text Edited By Hand?
+                                                   yes -> Artwork Changed?      (text left alone)
+                                                   no  -> Update Fountain Item  (PATCH title + description)
+                                                        -> Artwork Changed?
+                                              -> Artwork Changed?
+                                                   false -> Build Apply Request
+                                                   true  -> Start Fountain Artwork Upload
+                                                         -> Download Artwork
+                                                         -> Upload Artwork Part
+                                                         -> Finalize Fountain Artwork
+                                                         -> Wait for Fountain Artwork (loop until READY/ERROR)
+                                                         -> Update Fountain Item Image  (PATCH image_id)
+                                                         -> Build Apply Request
+                                              -> Apply Fountain Sync   (video swap / re-schedule)
+                                              -> Finish Sync          (baselines, Sync Approved false,
+                                                                       Sync Changes blank, Synced)
+                                              -> Notify Synced
+       Every failure output -> Build Failure -> Mark Sync Failed -> Notify Failure
 ```
 
 1. **Fetch** the publishing links (used by the description), the Fountain settings row (feed id + upload poll seconds), and every live Publication (has a `Platform Item ID` and is `Draft`/`Scheduled`/`Published`).
 2. **Expand** each Publication into a job, then **Load Episode** and **Load Thumbnail Row** per job.
 3. **Prepare Update Job** joins them and lifts the `1x1` artwork `{ url, type, size, filename }`.
 4. **Route by Platform** sends each job to its adapter (Switch; a non-matching platform is dropped).
-5. **Fountain adapter:** calls the shared `Build Fountain Content` sub-workflow (`BA - Subworkflow - Build Fountain Content`) to build the Markdown description, then computes a content fingerprint. If it differs from the stored one it PATCHes `title` + `description`; if the artwork changed it uploads a new `ITEM_IMAGE` and PATCHes `image_id`; then it stores the new fingerprint and `Formatted Description` on the Publication.
-5a. **Approved apply:** when `Sync Approved` matches the proposal, `Claim Sync` writes `Workflow Lock = "content-sync <now>"` on the Publication, then `Apply Fountain Sync` applies the video swap and/or re-schedule. Its `Finish Sync` clears the lock and sets `Synced`; a failure leaves the lock and sets `Failed`. The lock is the guard that stops the next 15-minute tick starting a second apply during a long upload.
-6. **Telegram** on success or failure. A no-op run sends nothing.
+5. **Fountain adapter:** calls the shared `Build Fountain Content` sub-workflow (`BA - Subworkflow - Build Fountain Content`) to build the Markdown description, then `Compute Changes` works out which of the four things differ and what applying them would produce. **It writes nothing to Fountain at this point.**
+6. **Proposal:** if something differs, `Mark Awaiting Approval` writes `Sync Status = Awaiting Approval`, the list of changed items to `Sync Changes`, a hash of that exact proposal to `Approved Fingerprint`, and clears `Sync Approved`; `Notify Proposal` posts the "Fountain needs updating" message. `Already Proposed?` stops a repeat message when the same proposal is still waiting.
+6a. **Approved apply:** when `Sync Approved` is ticked and `Approved Fingerprint` still matches, `Claim Sync` writes `Workflow Lock = "content-sync <now>"` on the Publication, then the text PATCH, artwork upload and `Apply Fountain Sync` (video swap and/or re-schedule) run. `Finish Sync` writes the new baselines, clears `Sync Approved` and `Sync Changes`, clears the lock and sets `Synced`; a failure leaves the lock and sets `Failed`. The lock is the guard that stops the next 15-minute tick starting a second apply during a long upload.
+7. **Telegram** on a proposal, a success or a failure. A no-op run sends nothing.
 
 ---
 
@@ -89,6 +111,10 @@ Every 15 Minutes
 - `artHash` = FNV-1a of the platform's artwork **attachment id** (stable). Do **not** hash the artwork URL: Airtable serves a signed URL that it rotates every couple of hours, so a URL hash would look "changed" on every rotation and re-upload the image for nothing.
 
 The publisher writes it when it first schedules an item, and this workflow rewrites it after each sync. Comparing the two is how the workflow knows whether anything actually changed. A run where nothing changed is a no-op (no API writes, no Telegram).
+
+`Sync Changes` is the readable list of what the waiting proposal contains (`title and description · 1x1 artwork`), written by `Mark Awaiting Approval` alongside `Approved Fingerprint` and cleared by `Finish Sync` or `Adopt Baselines`. It exists because the fingerprint is a hash: without it neither a person nor the assistant can say what a waiting proposal is for. Rows proposed before 2026-12-03 have it blank.
+
+The approval is tied to the hash, not to the checkbox: `Approved?` only proceeds when `Sync Approved` is ticked **and** `Approved Fingerprint` equals the hash of what is currently different. A change that arrives after a proposal replaces it, clears `Sync Approved` and posts a new message, so an approval can never be applied to something that changed after it was given.
 
 ---
 
