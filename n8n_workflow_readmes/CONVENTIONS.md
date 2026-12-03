@@ -93,6 +93,12 @@ problem.
 - **Test on a scratch copy, never on live.** Build a temporary workflow, change its `chatId`
   values and its webhook path, run the payloads, then delete it. Never test by editing the
   live workflow's chat id and reverting it afterwards.
+- **Create the scratch workflow from a worktree, and delete its snapshot with it.** The harness
+  auto-writes a `.sdk.js` snapshot for **every** workflow created, temporary ones included, into
+  whichever checkout the session is in. Deleting the workflow does not delete the file. Remove it
+  in the same session, or `sdk-drift.sh` fails with `FETCH FAIL <file> (HTTP 404)` and reports a
+  drift that no longer exists. Running the scratch test from a worktree keeps the stray file out
+  of the main checkout, where it is easy to miss.
 - **Label anything that could be mistaken for real.** Put `[TEST]` in the payload's subject
   or message text. The scheduling alerts do not print the email subject, so a body reading
   `BA-ZZZZZZ` looks like a genuine miss.
@@ -108,6 +114,13 @@ alerts carried no marker, so three synthetic messages (a nonexistent `BA-ZZZZZZ`
 `Published` episode, and a cancellation for an episode that was not `Scheduled`) were
 indistinguishable from real failures. The rule makes the destination predictable and the
 label makes the message self-identifying.
+
+**Why the snapshot bullet exists.** On 2026-12-03 an agent built a two-node throwaway workflow
+from the main checkout to prove an expression, deleted the workflow, and left
+`scripts/deploy/workflows/temp-expression-check-delete-me.sdk.js` behind, untracked and
+unnoticed. `sdk-drift.sh` then reported `FETCH FAIL ... HTTP 404` and counted it as drift.
+Nothing was wrong with the live workflows; the check was reporting an orphan file that nothing
+in the repo referenced.
 
 ---
 
