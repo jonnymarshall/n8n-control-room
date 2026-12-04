@@ -1,5 +1,7 @@
 # BA - Episode Approved > Social Posts Drafted
 
+> **2026-12-04 - `Generating Artwork` removed from the status allow-list (LIVE, code only).** Airtable deleted that status from `Episodes.Status` on 2026-12-03 (Stage 7 of the Workflow Lock migration), so `Pick Episodes` could never match it again. It is gone from the `ALLOWED` set, leaving `Approved`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork` and `Artwork Ready`. The view already stopped listing it when the option was deleted. Behaviour is unchanged: no episode could hold that status. `versionId` = `activeVersionId`, active, `availableInMCP: true`, no credential bindings touched, snapshot refreshed, `sdk-drift.sh` clean.
+
 > **2026-12-01 - every social post is now first person as Guy (LIVE, Airtable prompt change only).** Execution 135799 produced "Julian Figueroa talks with Guy" for `BA-kUPrJz` because `Social Post` told Clip posts to be **third person** and `Social Post Humanizer` said "first person unless the post is about a guest". All four prompt rows now say the speaker is always Guy: "I talk with Julian Figueroa", "Julian and I...", never "X talks with Guy". The editor checks for the third-person forms, and `Audionauts Post` has the same guest rule. No n8n change; prompts are read at runtime. The next draft or revision uses the new wording.
 
 > **2026-11-24 - the draft now claims the episode with `Workflow Lock` (LIVE, published, Stage 1 of the migration).** `Pick Episodes` skips any row whose `Workflow Lock` is not empty. `Claim Post` writes `x-social <timestamp>` before the prompt fetches and the model calls. `Clear Lock` clears it after `Create Social Posts`. Error outputs from the draft, the editor, the X-row create, the post create and the clear route to `Build X Failure` -> `Send X Failure`, which names the episode and tells you to clear the lock. The X group of `Ready for Social Posts` now requires `Workflow Lock is empty` (added 2026-11-24). No status changes. `versionId == activeVersionId`, active, credentials intact.
@@ -52,11 +54,11 @@ The X row is created **before** the social post rows, so a failure after the X r
 
 ## Why the guard is wide
 
-`Approved` is transient. The artwork workflow also fires on `Approved` and immediately writes `Generating Artwork`, `Awaiting Thumbnail Pick` or `Awaiting Manual Artwork`. The `Ready for Social Posts` view therefore accepts the pre-artwork and artwork statuses and uses the real gate: `Social Posts` must be empty.
+`Approved` is transient. The artwork workflow also fires on `Approved` and moves the episode to `Awaiting Thumbnail Pick` or `Awaiting Manual Artwork` (it holds the row with `Workflow Lock`; the old `Generating Artwork` status was deleted from Airtable on 2026-12-03). The `Ready for Social Posts` view therefore accepts the pre-artwork and artwork statuses and uses the real gate: `Social Posts` must be empty.
 
 The view (`viw7OScgqnRQdCLJz`, created 2026-11-16) carries the full condition set:
 
-- `Status` is any of `Approved`, `Generating Artwork`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`
+- `Status` is any of `Approved`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`
 - `Social Posts` is empty
 - `Title` is not empty
 - `Summary` is not empty
@@ -65,7 +67,7 @@ The view (`viw7OScgqnRQdCLJz`, created 2026-11-16) carries the full condition se
 
 ## What it skips
 
-- Any status outside `Approved`, `Generating Artwork`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`
+- Any status outside `Approved`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`
 - An episode that already has linked `Social Posts`
 - A missing title, or a placeholder `[Clip]` title
 - An episode with no `Summary`

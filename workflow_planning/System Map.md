@@ -658,7 +658,7 @@ Three paths in one workflow.
   view" trigger, so a later write to the same row re-fires it.
 - **Preconditions checklist (Episode) - this IS the view filter, spelled out:**
   - [ ] The row is in `viwcMtlZm687luVei`.
-  - [ ] `Status` is **none of** `Ready to Publish`, `Publishing`, `Scheduled to Publish`,
+  - [ ] `Status` is **none of** `Ready to Publish`, `Scheduled to Publish`,
         `Publishing Failed`, `Partially Published`, `Published`, `Suspended` (added
         2026-11-12; it must sit in an AND group, or the exclusion does nothing).
   - [ ] Any other conditions the view already carried still hold. Read them in the Airtable UI:
@@ -675,7 +675,7 @@ Three paths in one workflow.
 
 ### 4c. Social posts (after approval, no status change)
 - **Workflows:** `BA - Episode Approved > Social Posts Drafted` (`ntXHSW3AbNntnaj0`, **ACTIVE**), `BA - Social Post Selected > X Publication Linked` (`6m5s6x2sYMWJRz1s`, **ACTIVE**), `BA - Social Post Revising > Four Redrafted` (`G4GoqVPpUMJWoEmM`, **ACTIVE**).
-- **Fires:** `Every Minute` schedule trigger + Airtable search on the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`) on Episodes, up to 20 rows, oldest first; the code keeps the oldest eligible episode. The view is two AND groups joined by OR. The X group: `Status` in (`Approved`, `Generating Artwork`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`), `Type` is not `Audionauts`, `Summary` not empty, `Social Posts` empty, `Title` not empty, `Workflow Lock` empty. The Audionauts group: `Status = AI Analysis Complete`, `Type = Audionauts`, `Transcript` not empty, `Social Posts` empty, `Title` not empty, `Workflow Lock` empty (stage 4e). Do not explain it as `Status = Approved`: artwork moves that status on within seconds, so the real gate is the empty link. It takes **one episode per run**.
+- **Fires:** `Every Minute` schedule trigger + Airtable search on the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`) on Episodes, up to 20 rows, oldest first; the code keeps the oldest eligible episode. The view is two AND groups joined by OR. The X group: `Status` in (`Approved`, `Awaiting Thumbnail Pick`, `Awaiting Manual Artwork`, `Artwork Ready`), `Type` is not `Audionauts`, `Summary` not empty, `Social Posts` empty, `Title` not empty, `Workflow Lock` empty. The Audionauts group: `Status = AI Analysis Complete`, `Type = Audionauts`, `Transcript` not empty, `Social Posts` empty, `Title` not empty, `Workflow Lock` empty (stage 4e). Do not explain it as `Status = Approved`: artwork moves that status on within seconds, so the real gate is the empty link. It takes **one episode per run**.
 - **Preconditions checklist (Episode):**
   - [ ] `Title` is set and is not the placeholder `[Clip]`
   - [ ] `Summary` is non-empty
@@ -1028,8 +1028,8 @@ report is captured without the model.
 - **Status is not the whole story.** Several stages are gated by field conditions rather
   than by `Status`. Never say an episode "should run soon" on the strength of its status
   alone — walk the checklist and name the specific fields that fail.
-- **Status can also be what BLOCKS a stage.** The artwork view excludes five statuses
-  outright (`Awaiting Thumbnail Pick`, `Generating Artwork`, `Published`, `Suspended`,
+- **Status can also be what BLOCKS a stage.** The artwork view excludes four statuses
+  outright (`Awaiting Thumbnail Pick`, `Published`, `Suspended`,
   `Artwork Ready`), so an episode can satisfy every field condition and still never fire.
   When a stage refuses to run, check the excluded statuses as well as the required fields.
 - **Episode `Type` can also decide whether a step runs at all**, separately from status
