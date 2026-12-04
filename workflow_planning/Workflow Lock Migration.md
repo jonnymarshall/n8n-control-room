@@ -1,25 +1,27 @@
 # Workflow Lock migration
 
-**Status: Stages 0 to 6 are live. Stage 7, the Airtable cleanup, is in progress and tracked at the top of this doc.**
-Written 2026-11-24. Last updated 2026-11-24 after Stage 6 shipped. The rule that governs every stage is in `n8n_workflow_readmes/CONVENTIONS.md` ("Claim a row with `Workflow Lock`, not a stage status").
+**Status: Stages 0 to 6 are live. Stage 7, the Airtable cleanup, is complete: all five retired statuses were deleted on 2026-12-03.**
+Written 2026-11-24. Last updated 2026-12-03, after the last retired status was deleted. The rule that governs every stage is in `n8n_workflow_readmes/CONVENTIONS.md` ("Claim a row with `Workflow Lock`, not a stage status").
 
 ---
 
 ## Airtable cleanup tracker (start here)
 
-**Last checked 2026-11-24 23:17 UTC.** A status is deleted only after its stage has had **one clean real run**. Do not delete it in the same change that stops writing it; a rollback may need it.
+**Last checked 2026-12-03 23:24 UTC.** A status is deleted only after its stage has had **one clean real run**. Do not delete it in the same change that stops writing it; a rollback may need it.
 
 ### Pending right now
 
-| Item | Where | Delete when | State |
-|---|---|---|---|
-| `Generating Metadata` | `Episodes.Status` | after one clean metadata run (Stage 2) | **PENDING.** No clean run since Stage 2 shipped at 20:31 UTC; no episode has moved through it. |
-| `Generating Artwork` | `Episodes.Status` | after one clean artwork run (Stage 3) | **PENDING.** No clean run since Stage 3 shipped at 22:37 UTC; no episode has moved through it. |
-| `Publishing` | `Episodes.Status` | after one clean publish run (Stage 4) | **PENDING.** No clean publish since Stage 4 shipped at 22:56 UTC; the ready view was empty at ship time. |
-| `Processing` | `Thumbnails.Status` | after one clean pick and one clean revision (Stage 5) | **PENDING.** No clean pick or revision since Stage 5 shipped at 23:07 UTC. |
-| `Syncing` | `Publications.Sync Status` | after one clean content sync (Stage 6) | **PENDING.** No clean content sync since Stage 6 shipped at 23:17 UTC. |
+None. The five statuses below were deleted on 2026-12-03 and are confirmed absent from the live schema (`Episodes.Status`, `Thumbnails.Status`, `Publications.Sync Status`). The "delete when" conditions are kept for reference only.
 
-**How to confirm the run was clean:**
+| Item | Where | Delete condition | State |
+|---|---|---|---|
+| `Generating Metadata` | `Episodes.Status` | after one clean metadata run (Stage 2) | **DONE 2026-12-03.** |
+| `Generating Artwork` | `Episodes.Status` | after one clean artwork run (Stage 3) | **DONE 2026-12-03.** |
+| `Publishing` | `Episodes.Status` | after one clean publish run (Stage 4) | **DONE 2026-12-03.** |
+| `Processing` | `Thumbnails.Status` | after one clean pick and one clean revision (Stage 5) | **DONE 2026-12-03.** |
+| `Syncing` | `Publications.Sync Status` | after one clean content sync (Stage 6) | **DONE 2026-12-03.** |
+
+**How the run was judged clean:**
 
 - **Metadata:** an episode moved from `Ready for Metadata` to `AI Analysis Complete`, `Workflow Lock` is empty, and the execution succeeded.
 - **Artwork:** an episode reached `Awaiting Thumbnail Pick` (four `Thumbnails` rows) or `Awaiting Manual Artwork`, `Workflow Lock` is empty, and the execution succeeded.
@@ -28,13 +30,18 @@ Written 2026-11-24. Last updated 2026-11-24 after Stage 6 shipped. The rule that
 - **Thumbnail revision:** a `Revising` row reached `Final` with the new images, the row's `Workflow Lock` is empty, and the execution succeeded.
 - **Content sync:** a Publication applied its approved changes, `Sync Status = Synced`, `Workflow Lock` is empty, and both the content sync and `Apply Fountain Sync` executions succeeded.
 
-Then delete the status from `Episodes.Status`. Airtable removes it from any view filter that mentions it.
+Deleting the status (done for all five on 2026-12-03) also removes it from any view filter that mentions it, which is why no view cleanup was needed by hand.
 
 ### Already deleted
 
 - `Scheduled` from `Episodes.Status` (2026-11-24)
 - `Transcript Ready` from `Episodes.Status` (2026-11-24)
 - `Audionauts Post Tried` field from `Episodes` (2026-11-24)
+- `Generating Metadata` from `Episodes.Status` (2026-12-03)
+- `Generating Artwork` from `Episodes.Status` (2026-12-03)
+- `Publishing` from `Episodes.Status` (2026-12-03)
+- `Processing` from `Thumbnails.Status` (2026-12-03)
+- `Syncing` from `Publications.Sync Status` (2026-12-03)
 
 ### Not due yet
 
@@ -74,6 +81,8 @@ Then delete the status from `Episodes.Status`. Airtable removes it from any view
 5. Do one stage per session. Never run the publisher or content sync test on a release day.
 
 Status of the five retired statuses in the live schema on 2026-11-27: `Generating Metadata`, `Generating Artwork`, `Publishing`, `Thumbnails.Processing` and `Publications.Syncing` all still exist. The table at the top of this doc remains the source of truth for when each is safe to delete.
+
+**Update 2026-12-03:** all five are deleted from the live schema. Nothing in any stage writes them any more.
 
 ---
 
@@ -315,15 +324,15 @@ Counts are across all 88 Episodes. "Writer" is the workflow that sets the status
 | `Transcript Ready` | none | 0 | **Remove.** No writer, no reader, only appears in select lists. |
 | `Edited` | manual | 0 | **Remove or keep.** Only used by the upload guard (`Recorded`/`Edited`). Remove if you never use it. |
 | `Ready for Metadata` | Episode Marked | 0 | **Keep.** The metadata queue. |
-| `Generating Metadata` | metadata | 0 | **Retired in Stage 2 (2026-11-24).** Delete it from `Episodes.Status` after the first clean metadata run. |
+| `Generating Metadata` | none | 0 | **Deleted from `Episodes.Status` on 2026-12-03.** Retired by Stage 2; no writer or reader remains. |
 | `AI Analysis Complete` | metadata | 0 | **Keep.** Metadata outcome and Audionauts entry. |
 | `Approved` | manual | 0 | **Keep.** Artwork and social triggers. |
 | `Awaiting Thumbnail Pick` | artwork | 0 | **Keep.** |
-| `Generating Artwork` | artwork | 0 | **Retired in Stage 3 (2026-11-24).** Delete it from `Episodes.Status` after one clean generation run. |
+| `Generating Artwork` | none | 0 | **Deleted from `Episodes.Status` on 2026-12-03.** Retired by Stage 3; no writer or reader remains. |
 | `Artwork Ready` | artwork | 0 | **Keep.** |
 | `Ready to Publish` | readiness / assistant | 0 | **Keep.** The publisher queue. |
 | `Scheduled to Publish` | publisher | 0 | **Keep.** |
-| `Publishing` | publisher | 0 | **Retired in Stage 4 (2026-11-24).** Delete it from `Episodes.Status` after one clean publish. |
+| `Publishing` | none | 0 | **Deleted from `Episodes.Status` on 2026-12-03.** Retired by Stage 4; no writer or reader remains. |
 | `Publishing Failed` | publisher / reconciler | 0 | **Keep.** Terminal failure a human acts on. |
 | `Partially Published` | reconciler | 0 | **Keep.** Multi-platform outcome. |
 | `Published` | reconciler / assistant | 79 | **Keep.** |
@@ -336,7 +345,7 @@ Removal notes:
 
 - **Safe to remove now:** `Scheduled`, `Transcript Ready`.
 - **Remove if unused:** `Edited`, `Research Ready`, `Stories Picked`. Removing any of them means updating the AgentMail guard lists and the metadata/script Airtable node option lists.
-- **Retire through the migration:** `Generating Metadata`, `Generating Artwork` and `Publishing` are retired by Stages 2 to 4; delete each after its clean run. `Thumbnails.Processing` is retired by Stage 5; delete after a clean pick and a clean revision. `Publications.Syncing` is retired by Stage 6; delete after a clean content sync.
+- **Removed 2026-12-03:** `Generating Metadata`, `Generating Artwork` and `Publishing` from `Episodes.Status`, plus `Thumbnails.Processing` and `Publications.Syncing`. The migration is complete.
 - **Keep:** everything else. These are the human-facing lifecycle.
 - **Three episodes have no status.** Worth a look; they are not part of the status list.
 
