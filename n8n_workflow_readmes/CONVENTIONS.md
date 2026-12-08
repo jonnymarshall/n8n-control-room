@@ -168,6 +168,13 @@ hand under any other tool.)
   bind credentials passed inline, and a partial update leaves existing bindings alone), so
   the rebind is no longer routine. Always confirm afterwards that each HTTP node still holds
   its credential (REST `GET /workflows/<id>` shows `credentials`; the MCP read strips them).
+- **A partial update that sets `parameters` replaces the whole block.** In
+  `n8n_update_partial_workflow`, an `updateNode` whose `updates` contains `parameters`
+  writes exactly the keys you pass. It does not merge, so a node's `authentication`,
+  `nodeCredentialType` and `options` vanish if you leave them out. On 2026-12-07 that
+  stripped `airtable_read`'s Airtable auth in `BA: Telegram Airtable Assistant`; it was
+  caught by reading the node back before publishing. Either pass the complete parameter
+  object you just pulled, or use `patchNodeField` for a single string field.
 
 First workflow on this model: **Guy's Take Thumbnail Artwork**
 (`scripts/deploy/workflows/guys-take-thumbnail-artwork.sdk.js`).
