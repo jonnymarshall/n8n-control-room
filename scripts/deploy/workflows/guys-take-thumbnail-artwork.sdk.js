@@ -1,6 +1,6 @@
 import { workflow, node, trigger } from '@n8n/workflow-sdk';
 
-// Snapshot of live workflow mLAn4ya2AmZoHDUk, fetched 2026-12-04.
+// Snapshot of live workflow mLAn4ya2AmZoHDUk, fetched 2026-12-07.
 // Parameters and node settings are intentionally kept verbatim from live.
 // Regenerate with: scripts/deploy/workflows/snapshot-sdk.sh mLAn4ya2AmZoHDUk guys-take-thumbnail-artwork
 const liveNodes = [
