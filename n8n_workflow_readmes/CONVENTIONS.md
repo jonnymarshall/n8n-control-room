@@ -319,6 +319,7 @@ A shared service returning HTTP 5xx will fail every poller at the same minute. T
 
 - `Build Alert Message` classifies a 5xx (or Airtable's `SERVER_ERROR`) as `check5xx`.
 - `Find Recent Upstream Alert` checks the Ops Log for an `(upstream 5xx)` row from the last 15 minutes. If one exists, the failure is logged and no message is sent.
+- That check must read the record the Airtable **search** node returns (`!!$json.id`), not a `$json.records` array. The Airtable node emits one item per matching record, so a `records`-array test is always false and the throttle silently stops throttling. That bug shipped on 2026-11-27 and was fixed on 2026-12-09.
 - The first 5xx of a burst still alerts, so a real outage is not silent. Later failures produce at most one repeat every 15 minutes.
 - Every failure keeps an Ops Log row. The `Detail` field carries the failed node, HTTP code, error, trigger-level flag, and execution, so the assistant can diagnose without the Telegram stream.
 - If the Ops Log itself is unreachable, the check fails quiet rather than flooding. That is a deliberate trade: a total Airtable outage can be silent, but it can never repeat the 2026-11-27 storm.
