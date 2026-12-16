@@ -1,5 +1,7 @@
 # BA - Guest Intake Submitted > Host Brief Emailed
 
+> **2026-12-16 - OpenRouter retired `google/gemini-2.5-flash`, so the summariser moved to `google/gemini-3.7-flash` (LIVE).** Every 5-minute run failed at `Summarise with OpenRouter` with `HTTP 404 The resource you are requesting could not be found`. The response body said it plainly: `google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore.` The model id lives in the `Build Guest Facts` Code node (`model: 'google/gemini-2.5-flash'`), not in the HTTP node. One line changed to `google/gemini-3.7-flash`, which is already what the four social/Audionauts workflows use and which supports `response_format` and `max_tokens`. No other node, credential or prompt change. Published (`versionId == activeVersionId`), active, `availableInMCP: true`, all five credential bindings intact, snapshot refreshed. The next real intake is the test. Note for later: `BA: Guy's Take Weekly Research & Shortlisting` (inactive) still names `google/gemini-2.5-flash` and would hit the same 404 if it were switched back on.
+
 **Status:** ACTIVE (2026-11-06). Sends to `guy@bitcoinaudible.com`.
 **ID:** `HTzyHw7Kz8VE1CTw`.
 **Purpose:** email the host a short, scannable brief built from a guest's intake answers,
@@ -32,7 +34,7 @@ recipient. The guest's headshot is not attached; the footer says it is on file.
 | Queue fields | `Host Brief Sent At` (date/time), `Host Brief Message ID` (single line text) |
 | Queue view | `Ready for Host Brief` (`viw62a1wBDn39NzDe`), wired into `Find Pending Intakes` |
 | AgentMail inbox | `pod21@agentmail.to` |
-| AI model | `google/gemini-2.5-flash` via **OpenRouter** |
+| AI model | `google/gemini-3.7-flash` via **OpenRouter** |
 | Local copy | `scripts/deploy/workflows/guest-intake-host-brief.sdk.js` |
 | Error workflow | `9PMI1kuBjLW2YHwb` (`Pod21: Workflow Failed > Telegram Alert`) |
 
@@ -66,7 +68,7 @@ recipient. The guest's headshot is not attached; the footer says it is on file.
    episode type) instead of the placeholder.
 6. **Summarise with OpenRouter** calls
    `POST https://openrouter.ai/api/v1/chat/completions` with
-   `model: google/gemini-2.5-flash`, `response_format: json_object`, `max_tokens: 2000`,
+   `model: google/gemini-3.7-flash`, `response_format: json_object`, `max_tokens: 2000`,
    and the existing `OpenRouter [n8n]` credential.
 7. **Build Guest Brief** parses the headline and bullets, caps the bullets at eight and
    240 characters each, and builds the short HTML and plain-text email. It throws if
