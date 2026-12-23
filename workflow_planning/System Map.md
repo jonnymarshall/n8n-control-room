@@ -901,6 +901,9 @@ this exactly.
   that a scheduled workflow will try again on its next run. Nothing for anyone to
   clean up.
 
+### 7b. Stranded Lock Watch
+- **Fires:** every 30 minutes. Reports any row in Episodes, Thumbnails or Publications whose `Workflow Lock` has been held past its stage threshold (30 minutes; 150 minutes for `publishing` and `content-sync`). One message per row, once per lock value, naming the BA code, status, lock value and the recovery. It never clears a lock itself.
+
 ### 8. Public API (client access, not a pipeline stage)
 - **What it is:** a token-authenticated, **read-only** webhook (`POST /webhook/api`) that lets an external client read the Episodes table only. It never writes and cannot reach another table. It is not part of the production pipeline; it exists so a third party can read episode data without ever seeing our credentials.
 - **Fires:** an HTTP POST from the client with their bearer token in the `Authorization` header.
