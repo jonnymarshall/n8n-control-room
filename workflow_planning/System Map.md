@@ -42,7 +42,7 @@
 
 # System Map — Guy's Take Production Pipeline
 
-*Last updated 2026-12-08 (assistant: it no longer claims an episode has no artwork because a filter on a linked field matched nothing; it reads the episode's Thumbnails link instead. Previously 2026-12-08 (artwork: the top-up retry now finds the options that already exist, because filtering a link field by record id silently matches nothing; it reads the episode's Thumbnails link and asks for those record ids. Previously 2026-12-08 (assistant: showing artwork now uses the full-size attachment URL, so an expired Airtable preview link can no longer break the send, and one unfetchable image warns instead of failing the run. Previously 2026-12-08 (artwork: a run that comes back with fewer than two options now keeps them, writes a retry marker and tops up only the missing options after five minutes, three tries, instead of dying and wiping. A 1-of-4 failure reads as a yellow note rather than a red workflow failure. Previously 2026-12-07 (readiness: the "Ready to publish?" checklist sends once per real change, instead of repeating whenever anything else edits the row. Previously 2026-12-07 (assistant: reading a single Airtable record works again, so "show me option 1 for BA-xxxx" returns the image instead of running out of tool steps. Previously 2026-12-07 (artwork: the 2-3 option path, and the album's fallback, now really send a photo; their single-photo Telegram step had used a parameter name the node does not have, so Telegram received no image and rejected the message. Previously 2026-12-03 (assistant: a photo whose caption names the episode in words now resolves it, so a book cover no longer needs a `BA-` code; content sync: `Sync Changes` records exactly what a pending proposal contains, a superseded proposal clears `Sync Approved`, and this Map no longer calls text/artwork edits automatic or a date change manual; later that day the five retired claim statuses were deleted from the Airtable selects.) Previously 2026-12-01 (assistant: issue-log JSON repaired, one automatic retry, a no-model `/log` fallback, and a chat-id regression fixed; it no longer promises a view-triggered run and sorts the Ops Log. Alerting: AI provider failures read in plain English and the Ops Log keeps the upstream response body. Artwork: 4 options use the album, 2-3 or an album failure use single photos. Stages: metadata re-reads before its final status write and the Frame.io upload guard also requires an empty lock; a duplicate social pick and a duplicate scheduling poll stay quiet, and the social selection accepts an empty CTA.) Previously 2026-11-27 (the failure alert now throttles an upstream 5xx burst to one message per 15 minutes and writes the failed node, HTTP code and error into the Ops Log `Detail` field; the Audionauts draft no longer pages for a transient lookup failure before the claim.) Previously 2026-11-24 (Stage 6: the content sync now claims an approved apply with `Publications.Workflow Lock` and clears it at `Finish Sync`; `Syncing` is no longer written. Stage 5: the thumbnail queues claim with `Thumbnails.Workflow Lock`. Stage 4: the Fountain publisher claims with the lock. Stage 3: artwork Path 1 claims with the lock. Stage 2: the metadata run claims with the lock. Stage 1: the X social draft claims with the lock. Also on 2026-11-23: stage 4e added, an Audionauts clip now gets one rundown when its transcript is saved, and picking it writes the same copy to the episode's Keet and Telegram publication rows. The voice and anti-slop rules live in one shared `Social Post Humanizer` prompt row used by the X writer, the X editor and the Audionauts writer. The shared `Ready for Social Posts` view is two OR-joined groups and requires `Workflow Lock is empty`; the Audionauts draft claims with that lock and ends at `Audionauts Post Ready`. Previously 2026-11-23 (the failure alert now explains n8n's harmless pre-flight regex timeout and says no action is needed). Previously 2026-11-17 (stage 4d added: X has its own readiness nudge on `Publications`. The draft stage now takes one episode per run from `Ready for Social Posts` and creates the `BA-xxxx - X` row before the social posts. `BA - Schedule Every 2h > X Post Readiness` reminds the team to pick the X post before publish and to store the X link after publish. Also on 2026-11-17, two stages now take **one row per run** from their views: the metadata stage (`Ready for Metadata`) and artwork Path 1 (`Ready for 16X9 Thumbnail`). Both used to accept every row a single Airtable poll returned, while every node reads `.first()`, so a second row was silently dropped and then unreachable because the poll cursor had already moved past it: `BA-KXqegO` sat unnoticed for 3 days 17 hours. Each now asks for the oldest single row every minute and claims it before anything else can fail. Do not describe either as running per upload. Artwork Paths 2 and 3 followed the same day: one pick or revision per run, claimed as `Thumbnails.Status = Processing` before the work starts. Previously 2026-11-16 (stage 4c added and then rebuilt the same day: after approval, `BA - Episode Approved > Social Posts Drafted` writes four platform-neutral social post options from the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`), posts them to Telegram, and `BA - Social Post Selected > X Publication Linked` puts the chosen copy on the episode's `BA-xxxx - X` row in `Publications`; `BA - Social Post Revising > Four Redrafted` handles a written revision brief. The rebuild uses the house P1/P2/P3 + CTA shape, caps the body at 280 characters, puts the CTA outside that count, and removes the transcript. `X` is in `Publications.Platform` and the X selection path was tested live. It does not change the Episode `Status`. Previously 2026-11-13 (stage 1, Weekly Research & Shortlisting, is **switched off andbroken**: Jonny unpublished it. If someone asks where the Friday digest went, say it is off
+*Last updated 2026-12-23 (artwork: a pick moves the episode to `Artwork in Progress`; a new `Captions Done` step sets the row `Final` and the episode `Artwork Ready` only after every entitled ratio is present; the artwork view excludes five statuses; the assistant has a `Captions done` rule). Previously 2026-12-08 (assistant: it no longer claims an episode has no artwork because a filter on a linked field matched nothing; it reads the episode's Thumbnails link instead. Previously 2026-12-08 (artwork: the top-up retry now finds the options that already exist, because filtering a link field by record id silently matches nothing; it reads the episode's Thumbnails link and asks for those record ids. Previously 2026-12-08 (assistant: showing artwork now uses the full-size attachment URL, so an expired Airtable preview link can no longer break the send, and one unfetchable image warns instead of failing the run. Previously 2026-12-08 (artwork: a run that comes back with fewer than two options now keeps them, writes a retry marker and tops up only the missing options after five minutes, three tries, instead of dying and wiping. A 1-of-4 failure reads as a yellow note rather than a red workflow failure. Previously 2026-12-07 (readiness: the "Ready to publish?" checklist sends once per real change, instead of repeating whenever anything else edits the row. Previously 2026-12-07 (assistant: reading a single Airtable record works again, so "show me option 1 for BA-xxxx" returns the image instead of running out of tool steps. Previously 2026-12-07 (artwork: the 2-3 option path, and the album's fallback, now really send a photo; their single-photo Telegram step had used a parameter name the node does not have, so Telegram received no image and rejected the message. Previously 2026-12-03 (assistant: a photo whose caption names the episode in words now resolves it, so a book cover no longer needs a `BA-` code; content sync: `Sync Changes` records exactly what a pending proposal contains, a superseded proposal clears `Sync Approved`, and this Map no longer calls text/artwork edits automatic or a date change manual; later that day the five retired claim statuses were deleted from the Airtable selects.) Previously 2026-12-01 (assistant: issue-log JSON repaired, one automatic retry, a no-model `/log` fallback, and a chat-id regression fixed; it no longer promises a view-triggered run and sorts the Ops Log. Alerting: AI provider failures read in plain English and the Ops Log keeps the upstream response body. Artwork: 4 options use the album, 2-3 or an album failure use single photos. Stages: metadata re-reads before its final status write and the Frame.io upload guard also requires an empty lock; a duplicate social pick and a duplicate scheduling poll stay quiet, and the social selection accepts an empty CTA.) Previously 2026-11-27 (the failure alert now throttles an upstream 5xx burst to one message per 15 minutes and writes the failed node, HTTP code and error into the Ops Log `Detail` field; the Audionauts draft no longer pages for a transient lookup failure before the claim.) Previously 2026-11-24 (Stage 6: the content sync now claims an approved apply with `Publications.Workflow Lock` and clears it at `Finish Sync`; `Syncing` is no longer written. Stage 5: the thumbnail queues claim with `Thumbnails.Workflow Lock`. Stage 4: the Fountain publisher claims with the lock. Stage 3: artwork Path 1 claims with the lock. Stage 2: the metadata run claims with the lock. Stage 1: the X social draft claims with the lock. Also on 2026-11-23: stage 4e added, an Audionauts clip now gets one rundown when its transcript is saved, and picking it writes the same copy to the episode's Keet and Telegram publication rows. The voice and anti-slop rules live in one shared `Social Post Humanizer` prompt row used by the X writer, the X editor and the Audionauts writer. The shared `Ready for Social Posts` view is two OR-joined groups and requires `Workflow Lock is empty`; the Audionauts draft claims with that lock and ends at `Audionauts Post Ready`. Previously 2026-11-23 (the failure alert now explains n8n's harmless pre-flight regex timeout and says no action is needed). Previously 2026-11-17 (stage 4d added: X has its own readiness nudge on `Publications`. The draft stage now takes one episode per run from `Ready for Social Posts` and creates the `BA-xxxx - X` row before the social posts. `BA - Schedule Every 2h > X Post Readiness` reminds the team to pick the X post before publish and to store the X link after publish. Also on 2026-11-17, two stages now take **one row per run** from their views: the metadata stage (`Ready for Metadata`) and artwork Path 1 (`Ready for 16X9 Thumbnail`). Both used to accept every row a single Airtable poll returned, while every node reads `.first()`, so a second row was silently dropped and then unreachable because the poll cursor had already moved past it: `BA-KXqegO` sat unnoticed for 3 days 17 hours. Each now asks for the oldest single row every minute and claims it before anything else can fail. Do not describe either as running per upload. Artwork Paths 2 and 3 followed the same day: one pick or revision per run, claimed as `Thumbnails.Status = Processing` before the work starts. Previously 2026-11-16 (stage 4c added and then rebuilt the same day: after approval, `BA - Episode Approved > Social Posts Drafted` writes four platform-neutral social post options from the `Ready for Social Posts` view (`viw7OScgqnRQdCLJz`), posts them to Telegram, and `BA - Social Post Selected > X Publication Linked` puts the chosen copy on the episode's `BA-xxxx - X` row in `Publications`; `BA - Social Post Revising > Four Redrafted` handles a written revision brief. The rebuild uses the house P1/P2/P3 + CTA shape, caps the body at 280 characters, puts the CTA outside that count, and removes the transcript. `X` is in `Publications.Platform` and the X selection path was tested live. It does not change the Episode `Status`. Previously 2026-11-13 (stage 1, Weekly Research & Shortlisting, is **switched off andbroken**: Jonny unpublished it. If someone asks where the Friday digest went, say it is off
 on purpose and why; see its entry below. Also fixed the same day: the Fountain publisher was
 scheduling items with no description; see stage 5).
 Previously 2026-11-12 (stage 4b is now documented: `BA - Publish Readiness View Entered >
@@ -162,11 +162,13 @@ Episode:  Script Ready
              '--[human: ONE reply setting title, caption, guests, moods and image prompt]-->
           Approved
              --[auto, if artwork preconditions met]-->
-          Workflow Lock = "artwork <now>"  (transient claim; Status stays Approved/Artwork Ready)
+          Workflow Lock = "artwork <now>"  (transient claim; Status stays Approved)
              --[auto]-->
           Awaiting Thumbnail Pick          (4 options posted to Telegram)
              --[human: set one Thumbnails row to Selected]-->
-          Artwork Ready                    (+ enabled 1:1 / 9:16 versions per the Artwork Settings table)
+          Artwork in Progress              (row stays Selected while enabled 1:1 / 9:16 render per Artwork Settings, then row becomes Awaiting Manual Captioning)
+             --[human: caption the versions, upload them, reply Captions done]-->
+          Artwork Ready                    (Captions Done step: row Final, episode Artwork Ready)
              --[human: set Status = Ready to Publish, with Release Date today or later]-->
           Ready to Publish
              --[auto: the Fountain publisher claims it, uploads the video + 1x1 artwork and
@@ -302,9 +304,9 @@ four 16:9 options at all), `Generate 1x1` and `Generate 9x16` (build that ratio 
 pick). Current matrix: `Take` all three; `Chat` 16x9 + 1x1; `Roundtable` 16x9 + 1x1;
 `Clip` 16x9 only; `2 Sats` all three; `Read` 16x9 + 1x1; `Audionauts` none (manual). To change any of
 it, edit the table, not the workflow and **not** the view. Everything else about picking a
-thumbnail (rejecting the other options, setting the episode to `Artwork Ready`, marking the
-pick `Final`, the Telegram confirmation) still happens for **every** type that has options,
-whatever the settings say. If someone asks why an episode has no square/vertical version,
+thumbnail (rejecting the other options, moving the episode to `Artwork in Progress`, the
+hand-off to `Awaiting Manual Captioning`, and the Telegram confirmation) still happens for
+**every** type that has options, whatever the settings say. If someone asks why an episode has no square/vertical version,
 check its row in `Artwork Settings` first.
 
 **`Read` is auto-generated since 2026-10-22.** Its four options are fixed looks: **study or
@@ -509,8 +511,8 @@ Three paths in one workflow.
   - [ ] `Thumbnail Caption` is not empty  *(set by the packaging reply)*
   - [ ] `Thumbnails` is empty (no artwork generated yet)
   - [ ] `Workflow Lock` is empty (no run owns the row)
-  - [ ] `Status` is **none of** `Awaiting Thumbnail Pick` / `Published` / `Suspended` /
-        `Artwork Ready` (the `Generating Artwork` condition went with the status on 2026-12-03)
+  - [ ] `Status` is **none of** `Awaiting Thumbnail Pick` / `Artwork in Progress` / `Published` /
+        `Suspended` / `Artwork Ready` (the `Generating Artwork` condition went with the status on 2026-12-03)
   - [ ] **Either** `Type` is one of `Take` / `2 Sats` / `Read` / `Clip`, **or**
         `Guests` is not empty
         *(this is how `Chat` and `Roundtable` qualify — they must have a guest linked.
@@ -544,8 +546,8 @@ Three paths in one workflow.
   1. **Delete the linked `Thumbnails` rows.** That is what makes `Thumbnails is empty`
      true again. One DELETE on the Thumbnails table, up to 10 ids per call.
   2. **Write the episode**: the new `Custom Image Prompt` if there is one, and a `Status`
-     outside all **five** excluded values (`Awaiting Thumbnail Pick` / `Generating
-     Artwork` / `Published` / `Suspended` / `Artwork Ready`; `Approved` is the usual
+     outside all **five** excluded values (`Awaiting Thumbnail Pick` / `Artwork in
+     Progress` / `Published` / `Suspended` / `Artwork Ready`; `Approved` is the usual
      choice). The status is what the view gates on; Path 1 rereads the view every minute,
      so no timestamp nudge is needed.
   Whenever someone asks to regenerate, give all three parts in that order, count the rows
@@ -607,8 +609,11 @@ Three paths in one workflow.
 - **Preconditions checklist:**
   - [ ] One `Thumbnails` row for the episode has `Status = Selected`.
 - **Does, for every episode type:** marks the other options `Rejected` and unlinks them,
-  sets the episode to `Artwork Ready`, sets the chosen row to `Final`, confirms on
-  Telegram.
+  moves the episode to `Artwork in Progress`, and confirms on Telegram. The chosen row
+  stays `Selected` while the missing ratios render, held by its lock; when they finish
+  (or immediately when there is nothing to revert) the row becomes `Awaiting Manual
+  Captioning`, its lock clears, and a "Ready to caption" message asks for the captions to
+  be uploaded. `Final` and `Artwork Ready` are no longer written by this path.
 - **Does, only for enabled ratios:** generates and posts back the chosen image's missing
   1:1 and/or 9:16, but only the ratios whose `Generate 1x1` / `Generate 9x16` boxes are
   checked in `Artwork Settings` for that type (2026-10-06; e.g. `Chat`/`Roundtable` now 1:1
@@ -620,6 +625,23 @@ Three paths in one workflow.
   wants those versions for one Clip, the route is a **Path 3 revision** on the `Final`
   row with `Revision Targets` set to `1x1` / `9x16` — that path is manual and has no type
   gate, so it will run.
+- **Next:** Path 4 (Captions Done), then publishing (see below), or an optional revision (Path 3).
+
+**Path 4 — Captions Done (added 2026-12-23).**
+- **Fires:** a one-minute poll takes the oldest `Thumbnails` row in the `Captioned` view
+  (`Status = Captions Done`, `Workflow Lock is empty`, episode linked), **one per run**,
+  and claims it with `Workflow Lock = "captions <now>"`.
+- **Preconditions checklist:**
+  - [ ] One `Thumbnails` row for the episode has `Status = Captions Done`.
+  - [ ] Every ratio the type is entitled to has an image: `16x9` always, `1x1` when
+        `Generate 1x1` is ticked, `9x16` when `Generate 9x16` is ticked (from `Artwork
+        Settings` for the type).
+- **Does, when complete:** sets the row `Final` and clears its lock, sets the episode
+  `Artwork Ready`, and posts `✅ Captions confirmed`.
+- **Does, when a ratio is missing:** sets the row back to `Awaiting Manual Captioning`,
+  clears the lock, and posts `🟡 Captions not finished` naming the missing ratio(s), asking
+  for the upload and `Captions Done` again. Nothing is set to `Artwork Ready` while a ratio
+  is missing.
 - **Next:** publishing (see below), or an optional revision (Path 3).
 
 **Path 3 — Revision (briefed, in-place, targeted).**
@@ -1028,8 +1050,8 @@ report is captured without the model.
 - **Status is not the whole story.** Several stages are gated by field conditions rather
   than by `Status`. Never say an episode "should run soon" on the strength of its status
   alone — walk the checklist and name the specific fields that fail.
-- **Status can also be what BLOCKS a stage.** The artwork view excludes four statuses
-  outright (`Awaiting Thumbnail Pick`, `Published`, `Suspended`,
+- **Status can also be what BLOCKS a stage.** The artwork view excludes five statuses
+  outright (`Awaiting Thumbnail Pick`, `Artwork in Progress`, `Published`, `Suspended`,
   `Artwork Ready`), so an episode can satisfy every field condition and still never fire.
   When a stage refuses to run, check the excluded statuses as well as the required fields.
 - **Episode `Type` can also decide whether a step runs at all**, separately from status
